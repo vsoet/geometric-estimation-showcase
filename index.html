@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geometric State Estimation &amp; Stochastic Control · Victor Soetens</title>
+<meta name="description" content="Watch a simulated sensor outage and explore experiments on rotation, uncertainty and control by Victor Soetens.">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="top">
+<header><div class="wrap"><a class="brand" href="#top"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="18" cy="18" r="14"/><ellipse cx="18" cy="18" rx="7" ry="17" transform="rotate(40 18 18)"/><path d="M1 14l34 8"/><circle cx="30" cy="21" r="3" fill="currentColor"/></svg> Victor Soetens</a>
+<nav><a href="#latest">Latest results</a><a href="#progress">Experiments</a><a href="#next">Next steps</a></nav></div></header>
+<main>
+<section class="wrap intro">
+<div><p class="kicker">Research journal &nbsp; / &nbsp; 15 Dec 2026</p>
+<h1>Geometric State Estimation <em>&amp;</em> Stochastic Control</h1>
+<p class="lead">How accurately can we track a rotating body when its gyroscope drifts and its orientation sensor goes silent?</p>
+<a class="cta" href="#latest">Explore the results <span>↓</span></a></div>
+<figure>
+<video controls playsinline muted loop preload="metadata" poster="assets/slew-replay-poster.webp" aria-label="Simulated 30-degree turn with true and estimated orientation during sensor loss" src="assets/slew-replay.mp4"></video>
+<figcaption><b>Simulation replay · 15 seconds</b> &nbsp; The orientation sensor drops out from 2 to 4 seconds of simulated time. The estimator keeps tracking with the gyroscope. <a href="assets/slew-replay.mp4">Open video ↗</a></figcaption>
+</figure>
+</section>
+<section id="latest"><div class="wrap">
+<p class="kicker">Latest experiment &nbsp; / &nbsp; December 2026</p>
+<h2>When can we trust the estimate?</h2>
+<p class="lede">Each dot represents one synthetic trial. At the end of a long sensor outage, did the filter’s 95% uncertainty region still contain the true orientation and gyroscope bias?</p>
+<div class="dots" aria-live="polite">
+<article><h3>Ordinary outage</h3><strong>95<small> / 100</small></strong><div class="grid" id="ordinary" aria-hidden="true"></div></article>
+<article><h3>Combined stress</h3><strong>3<small> / 100</small></strong><div class="grid" id="combined" aria-hidden="true"></div></article>
+</div>
+<p class="key"><span>Inside the region</span><span>Outside the region</span></p>
+<p class="note">The stressed filter was overconfident. The test combined tenfold bias diffusion, timing jitter and packet faults. The corrupted observations arrived later, so they could not have affected this checkpoint. <a href="coverage.json">View the trial counts ↗</a></p>
+</div></section>
+<section class="wrap speed">
+<div><p class="kicker">Offline toolkit &nbsp; / &nbsp; Performance</p>
+<h2>How fast is the native filter?</h2>
+<p>Across 48 synthetic trials, the Python and C++ estimates agreed to within 3 × 10<sup>−15</sup> radians in orientation. The mixed workload reached a 17.18× speedup against a 20× goal.</p>
+<p class="note">Each bar shows the 95th percentile of time per update. Ten paired passes ran on the same Ryzen 9 8945HS laptop. Timing includes the language binding and output copy.</p></div>
+<div class="chart">
+<div class="choices" role="group" aria-label="Update type"><button aria-pressed="true">All updates</button><button aria-pressed="false">Gyro only</button><button aria-pressed="false">Gyro + pose</button></div>
+<div aria-live="polite"><strong id="ratio">17.18×</strong><p>speedup at the 95th percentile</p>
+<div class="row">Python <b id="py">58.415 µs</b></div><div class="rail"><div></div></div>
+<div class="row">C++ <b id="cpp">3.400 µs</b></div><div class="rail"><div id="native"></div></div></div>
+</div></section>
+<section class="wrap" id="progress"><p class="kicker">Project history</p><h2>From angles to real sensor logs</h2>
+<p>Open an experiment to see its figure and the main finding.</p>
+<details open><summary><span>01</span> Measuring angles across a full turn</summary>
+<p>A sensor reading of 1° and an estimate of 359° differ by just 2° on a circle. In tests with up to 32 angles, wrapping the difference gave larger gains than accounting for noise correlations.</p>
+<a href="assets/covariance_effect.png"><img loading="lazy" alt="Effect of covariance assumptions in the torus experiments" src="assets/covariance_effect.png"></a></details>
+<details><summary><span>02</span> Estimating rotation in three dimensions</summary>
+<p>Two geometric filters, the multiplicative extended Kalman filter and the manifold unscented Kalman filter, gave nearly identical attitude accuracy across 1,000 paired trials per condition. A later comparison on two one-minute windows of the EuRoC recording used a gyroscope and intermittent optical observations. The withheld scoring samples came from the same optical tracker.</p>
+<a href="assets/euroc-attitude.webp"><img loading="lazy" alt="Comparison of two filters on recorded EuRoC data with shaded outages" src="assets/euroc-attitude.webp"></a></details>
+<details><summary><span>03</span> Holding orientation under a persistent load</summary>
+<p>Across eight matched simulations with a constant load and a temporary outage, estimating the load reduced mean hold error from 9.602° to 0.842°. The candidate exceeded the allowed fallback and timing limits in other parts of the evaluation. The chart shows one paired trial.</p>
+<a href="assets/pointing-overview.png"><img loading="lazy" alt="Pointing errors with and without a disturbance estimate over 30 seconds" src="assets/pointing-overview.png"></a></details>
+<details><summary><span>04</span> Testing computation delays and recovery</summary>
+<p>All 32 single-laptop software-in-the-loop trials settled. In the outage-only runs, proportional–derivative control had lower mean hold error than nominal model predictive control (0.398° versus 0.804°). After a deliberately failed solve, the optimizer recovered within two ticks in seven of eight trials. The eighth took three ticks.</p>
+<a href="assets/latency.png"><img loading="lazy" alt="Measured sensor-to-command latency distributions against a 50 millisecond deadline" src="assets/latency.png"></a></details>
+</section>
+<section id="next" class="wrap"><p class="kicker">Next steps</p><h2>Independent lab verification</h2><p>Next, test the estimator against an independently calibrated reference and repeat the timing study with a wired connection between two computers. Both experiments remain open.</p></section>
+</main>
+<footer><div class="wrap">Victor Soetens · Research journal<a href="#top">Back to top ↑</a></div></footer>
+</body></html>

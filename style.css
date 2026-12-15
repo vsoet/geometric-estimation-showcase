@@ -65,3 +65,6 @@ footer{background:var(--light);font-size:14px;padding:25px 0}
 @media(max-width:950px){.intro,.speed{grid-template-columns:1fr;gap:36px}.intro figure{max-width:720px}h1{max-width:680px;font-size:clamp(40px,7vw,58px)}article{grid-template-columns:1fr;gap:12px}.grid{max-width:340px}.wrap{width:88%}section.wrap,#latest{padding-block:48px}}
 @media(max-width:640px){header .wrap{align-items:start;flex-direction:column;gap:14px}nav{gap:18px;font-size:14px}.grid{grid-template-columns:repeat(10,1fr);gap:4px}article h3{min-height:48px;font-size:16px;line-height:1.35;margin:0}.chart{padding:20px 14px}button{font-size:13px;padding:9px 7px}small{font-size:15px}strong{font-size:48px}.key{gap:12px;font-size:12px}.lead,.lede{font-size:17px}footer .wrap{gap:16px;flex-wrap:wrap}summary{gap:12px}h1{font-size:clamp(35px,9vw,48px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Keep the fourth navigation link usable on narrow phones. */
+@media(max-width:520px){header .wrap{flex-wrap:wrap;gap:12px}header nav{flex-wrap:wrap;gap:10px 15px}}
